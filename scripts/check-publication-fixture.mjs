@@ -30,7 +30,6 @@ try {
 			...process.env,
 			PUBLIC_SITE_URL: "https://fixture.invalid",
 			PUBLIC_BASE: "/news/",
-			PUBLIC_GTM_ID: "",
 			ASTRO_PUBLICATION_CUTOFF: "2026-07-14T23:59:59.000Z",
 		},
 		stdio: "pipe",

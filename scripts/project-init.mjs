@@ -13,6 +13,7 @@ const packagePath = join(root, "package.json");
 const lockfilePath = join(root, "pnpm-lock.yaml");
 const siteConfigPath = join(root, "src/config/site.ts");
 const readmePath = join(root, "README.md");
+const wranglerPath = join(root, "wrangler.jsonc");
 const contentPath = join(root, "src/features/content-site/content");
 const gitPath = join(root, ".git");
 const historyHelperPath = join(root, "scripts/lib/reset-git-history.mjs");
@@ -20,6 +21,7 @@ const historyHelperPath = join(root, "scripts/lib/reset-git-history.mjs");
 const siteIdentityPattern = /\t\/\/ project-init:start\n[\s\S]*?\t\/\/ project-init:end\n/;
 const readmeInitializerPattern = /\n?<!-- project-init:start -->[\s\S]*?<!-- project-init:end -->\n?/;
 const sampleAuthor = 'author: "Your Brand"';
+const workerNamePattern = /^(\t"name": )"[^"]*",$/m;
 
 function unwrap(value) {
 	if (p.isCancel(value)) {
@@ -68,6 +70,19 @@ function slugify(value) {
 		.replace(/[^a-z0-9._-]+/g, "-")
 		.replace(/^[._-]+|[._-]+$/g, "")
 		.slice(0, 214);
+}
+
+// Cloudflare Worker names: lowercase letters, digits and dashes, at most 63 characters.
+function workerName(packageName) {
+	return (
+		packageName
+			.toLowerCase()
+			.replace(/^@[^/]+\//, "")
+			.replace(/[^a-z0-9-]+/g, "-")
+			.replace(/^-+|-+$/g, "")
+			.slice(0, 63)
+			.replace(/-+$/, "") || "site"
+	);
 }
 
 function validatePackageName(value) {
@@ -156,6 +171,7 @@ async function preflight() {
 		lockfilePath,
 		siteConfigPath,
 		readmePath,
+		wranglerPath,
 		scriptPath,
 		historyHelperPath,
 		...authorFiles,
@@ -176,6 +192,8 @@ async function preflight() {
 
 	const siteConfig = await readFile(siteConfigPath, "utf8");
 	if (!siteIdentityPattern.test(siteConfig)) throw new Error("The project-init markers are missing from siteConfig.");
+	if (!workerNamePattern.test(await readFile(wranglerPath, "utf8")))
+		throw new Error('Expected a top-level "name" in wrangler.jsonc.');
 	const readme = await readFile(readmePath, "utf8");
 	if (!readmeInitializerPattern.test(readme)) throw new Error("The project-init markers are missing from README.md.");
 	if (!readme.startsWith("# ")) throw new Error("Expected README.md to begin with a project title.");
@@ -288,6 +306,15 @@ async function writeConfiguredFiles(answers, sampleFiles) {
 		siteConfig.replace(siteIdentityPattern, () => configuredSiteBlock(answers)),
 	);
 
+	const wrangler = await readFile(wranglerPath, "utf8");
+	await writeFile(
+		wranglerPath,
+		wrangler.replace(
+			workerNamePattern,
+			(_line, prefix) => `${prefix}${JSON.stringify(workerName(answers.packageName))},`,
+		),
+	);
+
 	const readme = await readFile(readmePath, "utf8");
 	const configuredReadme = readme
 		.replace(/^# .+$/m, () => `# ${answers.siteName}`)
@@ -368,6 +395,7 @@ async function main() {
 		[
 			`Site: ${answers.siteName}`,
 			`Package: ${answers.packageName}`,
+			`Cloudflare Worker: ${workerName(answers.packageName)}`,
 			`URL: ${answers.siteUrl}`,
 			`Base: ${answers.base}`,
 			`Git: fresh main branch and Initial commit`,
@@ -391,6 +419,7 @@ async function main() {
 		lockfilePath,
 		siteConfigPath,
 		readmePath,
+		wranglerPath,
 		scriptPath,
 		historyHelperPath,
 		...repository.authorFiles,
@@ -401,10 +430,10 @@ async function main() {
 	try {
 		spinner.start("Writing and validating project configuration");
 		await writeConfiguredFiles(answers, repository.authorFiles);
-		formatFiles([packagePath, siteConfigPath, readmePath, ...repository.authorFiles]);
+		formatFiles([packagePath, siteConfigPath, readmePath, wranglerPath, ...repository.authorFiles]);
 		runChecks();
 		await removeInitializer();
-		formatFiles([packagePath, siteConfigPath, readmePath, ...repository.authorFiles]);
+		formatFiles([packagePath, siteConfigPath, readmePath, wranglerPath, ...repository.authorFiles]);
 		runChecks();
 		spinner.stop("Project configuration validated");
 	} catch (error) {

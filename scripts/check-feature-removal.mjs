@@ -19,6 +19,7 @@ try {
 		"src/pages/tags",
 		"src/pages/search.astro",
 		"src/pages/rss.xml.ts",
+		"src/pages/llms.txt.ts",
 		"tests/browser/search.spec.ts",
 		"scripts/check-publication-fixture.mjs",
 	])
@@ -31,7 +32,7 @@ try {
 	await writeFile(join(directory, "astro.config.ts"), config);
 	const site = await readFile(join(directory, "src/config/site.ts"), "utf8");
 	await writeFile(join(directory, "src/config/site.ts"), site.replace(/navigation: \[[\s\S]*?\],/, "navigation: [],"));
-	const env = { ...process.env, PUBLIC_SITE_URL: "https://fixture.invalid", PUBLIC_BASE: "/news/", PUBLIC_GTM_ID: "" };
+	const env = { ...process.env, PUBLIC_SITE_URL: "https://fixture.invalid", PUBLIC_BASE: "/news/" };
 	const bin = JSON.parse(await readFile(join(source, "node_modules/astro/package.json"), "utf8")).bin.astro;
 	for (const command of ["check", "build"])
 		execFileSync(process.execPath, [resolve(source, "node_modules/astro", bin), command], {

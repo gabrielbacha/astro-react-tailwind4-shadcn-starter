@@ -6,7 +6,6 @@ import Head from "@/components/head-nav-footer/Head.astro";
 import Navbar from "@/components/head-nav-footer/Navbar.astro";
 import { siteConfig } from "@/config/site";
 import type { SeoData } from "@/types/seo";
-import { PUBLIC_GTM_ID } from "astro:env/client";
 
 interface Props {
 	seo?: SeoData;
@@ -16,7 +15,6 @@ interface Props {
 }
 
 const { seo, prefetchInHead = [], hideNavbar = false, hideFooter = false } = Astro.props;
-const gtmId = PUBLIC_GTM_ID || siteConfig.gtmId;
 ---
 
 <html lang={siteConfig.language}>
@@ -28,17 +26,6 @@ const gtmId = PUBLIC_GTM_ID || siteConfig.gtmId;
 		>
 			Skip to content
 		</a>
-		{gtmId && (
-			<noscript>
-				<iframe
-					src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`}
-					height="0"
-					width="0"
-					style="display:none;visibility:hidden"
-					title="Google Tag Manager"
-				></iframe>
-			</noscript>
-		)}
 
 		<div class="grid min-h-dvh grid-rows-[auto_1fr_auto]">
 			{!hideNavbar && <Navbar />}

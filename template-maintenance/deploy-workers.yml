@@ -1,0 +1,45 @@
+name: Check & deploy to Cloudflare Workers
+# Manual only (Actions minutes are limited). Run it from the Actions tab or `gh workflow run deploy.yml`.
+# Do not add push, pull_request or schedule triggers. Run `pnpm check`, `pnpm build`, `pnpm test:built` and
+# `pnpm test:e2e` locally first.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to Cloudflare Workers after the checks pass (main only)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.56 cannot install Chromium.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      PUBLIC_BASE: ${{ vars.PUBLIC_BASE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm test:built
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      # Deploys the dist/ checked above, with the wrangler pinned in devDependencies (not wrangler-action, which
+      # installs its own copy).
+      - name: Deploy the checked build
+        if: inputs.deploy && github.ref == 'refs/heads/main'
+        run: pnpm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

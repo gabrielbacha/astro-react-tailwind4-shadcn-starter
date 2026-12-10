@@ -1,7 +1,7 @@
 ---
 import CustomFont from "@/components/head-nav-footer/CustomFont.astro";
 import { siteConfig } from "@/config/site";
-import { PUBLIC_GTM_ID } from "astro:env/client";
+import WebsiteTracking from "@/components/head-nav-footer/WebsiteTracking.astro";
 import { getAssetPath } from "@/lib/utils";
 import { themeBootstrapSource, publicURL, type PublicPath } from "@/lib/shared/site-contract";
 import type { SeoData } from "@/types/seo";
@@ -23,7 +23,6 @@ const feedUrl = seo.feed ? new URL(seo.feed.href, siteUrl).href : undefined;
 const robots = `${seo.noindex ? "noindex" : "index"}, ${seo.nofollow ? "nofollow" : "follow"}`;
 const structuredData = seo.structuredData ? JSON.stringify(seo.structuredData).replaceAll("<", "\\u003c") : undefined;
 const lightThemeColor = siteConfig.themeColor.light;
-const gtmId = PUBLIC_GTM_ID || siteConfig.gtmId;
 ---
 
 <head>
@@ -67,18 +66,7 @@ const gtmId = PUBLIC_GTM_ID || siteConfig.gtmId;
 	<meta name="twitter:image:alt" content={imageAlt} />
 
 	{structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
-	{gtmId && <script is:inline define:vars={{ gtmId }}>
-		((window, document, scriptTag, dataLayerName, containerId) => {
-			window[dataLayerName] = window[dataLayerName] || [];
-			window[dataLayerName].push({ "gtm.start": Date.now(), event: "gtm.js" });
-			const firstScript = document.getElementsByTagName(scriptTag)[0];
-			const script = document.createElement(scriptTag);
-			const dataLayerQuery = dataLayerName === "dataLayer" ? "" : `&l=${dataLayerName}`;
-			script.async = true;
-			script.src = `https://www.googletagmanager.com/gtm.js?id=${containerId}${dataLayerQuery}`;
-			firstScript.parentNode.insertBefore(script, firstScript);
-		})(window, document, "script", "dataLayer", gtmId);
-	</script>}
+	<WebsiteTracking />
 	<CustomFont />
 	{prefetchInHead.map((url) => (
 		<link rel="prefetch" href={url} />

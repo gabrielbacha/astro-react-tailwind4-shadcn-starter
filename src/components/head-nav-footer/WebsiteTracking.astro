@@ -1,0 +1,21 @@
+---
+// Shared website tracking. public/website-tracking.js is a copy of runtime.js from gabrielbacha.com-website/website-tracking,
+// written by its sync.mjs; do not edit it here. GTM loads first-party through the google-tag-gateway Worker at /k7/.
+// The values come from siteConfig.tracking and are public identifiers; an empty value turns that service off.
+import { siteConfig } from "@/config/site";
+import { getAssetPath } from "@/lib/utils";
+
+const { siteId, gaId, gtmId, posthogKey, posthogHost } = siteConfig.tracking;
+---
+
+<script
+	is:inline
+	id="website-tracking"
+	src={getAssetPath("website-tracking.js")}
+	defer
+	data-site-id={siteId}
+	data-ga-id={gaId}
+	data-gtm-id={gtmId}
+	data-posthog-key={posthogKey}
+	data-posthog-host={posthogHost}
+></script>

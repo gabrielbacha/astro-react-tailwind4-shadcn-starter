@@ -3,14 +3,14 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import robotsTxt from "astro-robots-txt";
-import { defineConfig, envField } from "astro/config";
+import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 
 import { siteConfig } from "./src/config/site";
 import { buildCutoff } from "./src/lib/shared/site-contract";
 
-// `site` and `base` must be known at config time, so they come from process/.env
-// (astro:env is not available here). siteConfig provides the defaults.
+// `site` and `base` must be known at config time, so they come from process/.env through Vite's loadEnv.
+// siteConfig provides the defaults.
 const env = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "PUBLIC_");
 
 import { validateContentAdapters } from "./scripts/lib/validate-content-adapters.mjs";
@@ -32,11 +32,6 @@ export default defineConfig({
 			},
 			defaultColor: false,
 			wrap: true,
-		},
-	},
-	env: {
-		schema: {
-			PUBLIC_GTM_ID: envField.string({ context: "client", access: "public", optional: true }),
 		},
 	},
 	vite: {

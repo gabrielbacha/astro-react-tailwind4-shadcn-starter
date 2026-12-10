@@ -32,12 +32,13 @@ Configuration such as route prefixes, feed copy, and page size lives in `config.
 - `/tags/` and `/tags/[tag]/`
 - `/search/`
 - `/rss.xml`
+- `/llms.txt`
 
 Files under `src/pages/` are deliberately thin Astro adapters. Content-specific rendering stays in this directory.
 
 ## Search
 
-`pnpm content:index` runs Pagefind against `dist/`. The complete `pnpm build` script runs the Astro build first and then generates the index. Search therefore works in production preview (`pnpm build && pnpm preview`), while the development page explains that its index is not present yet.
+`pnpm content:index` runs Pagefind against `dist/`. The complete `pnpm build` script runs the Astro build first and then generates the index. Search therefore works in production preview (`pnpm preview` builds first, then serves `dist/` through `wrangler dev`), while the development page explains that its index is not present yet.
 
 Article pages alone carry `data-pagefind-body`, so archive, navigation, tag, and utility pages are not included as search records.
 
@@ -49,8 +50,9 @@ Article pages alone carry `data-pagefind-body`, so archive, navigation, tag, and
    - `src/pages/tags/`
    - `src/pages/search.astro`
    - `src/pages/rss.xml.ts`
+   - `src/pages/llms.txt.ts` (it lists the articles; write a new one without them if the site still wants one)
 3. Remove the Blog, Tags, and Search entries from `siteConfig.navigation`.
-4. Remove `@astrojs/rss` and `pagefind`, delete `content:index`, and restore `build` to `astro check && astro build`.
+4. Remove `@astrojs/rss` and `pagefind`, delete `content:index` and `build:astro`, and set `build` to `astro build`.
 5. Remove the content-module sections from the root README.
 
 The generic navigation renderer and optional `SeoData.article` / `SeoData.feed` support can remain without the module.

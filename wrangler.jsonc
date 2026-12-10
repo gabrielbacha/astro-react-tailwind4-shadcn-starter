@@ -1,0 +1,14 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// Placeholder: set the Worker name for the new site.
+	"name": "astro-starter-site",
+	// Set to the date of the first deploy.
+	"compatibility_date": "2026-11-29",
+	// To serve custom domains from this Worker, list them here and turn off workers.dev:
+	// "workers_dev": false,
+	// "routes": [
+	// 	{ "pattern": "example.com", "custom_domain": true },
+	// 	{ "pattern": "www.example.com", "custom_domain": true },
+	// ],
+	"assets": { "directory": "./dist", "not_found_handling": "404-page" },
+}

@@ -22,7 +22,7 @@ for (const root of targets) {
 	const companionFiles = [
 		["check-built.mjs", "scripts/check-built.mjs"],
 		["serve-built.mjs", "scripts/serve-built.mjs"],
-		["ci-pages.yml", ".github/workflows/deploy.yml"],
+		["deploy-workers.yml", ".github/workflows/deploy.yml"],
 	];
 	for (const [sourceName, targetName] of companionFiles) {
 		const data = await readFile(resolve(owner, "template-maintenance", sourceName)),

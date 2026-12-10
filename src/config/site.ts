@@ -5,7 +5,19 @@ export interface SiteConfig {
 	base: string;
 	language: string;
 	locale: string;
-	gtmId: string;
+	/** Campaign source that ownLink() puts on links to Gabriel's other sites, in snake_case, such as "mindful_apps". */
+	utmSource: string;
+	/**
+	 * Shared website tracking (WebsiteTracking.astro). Public identifiers only; an empty value turns that service off.
+	 * siteId is the site's id in gabrielbacha.com-website/website-tracking/sites.mjs.
+	 */
+	tracking: {
+		siteId: string;
+		gaId: string;
+		gtmId: string;
+		posthogKey: string;
+		posthogHost: string;
+	};
 	themeColor: {
 		light: string;
 		dark: string;
@@ -29,7 +41,14 @@ export const siteConfig: SiteConfig = {
 	// project-init:end
 	language: "en",
 	locale: "en_US",
-	gtmId: "",
+	utmSource: "",
+	tracking: {
+		siteId: "",
+		gaId: "",
+		gtmId: "",
+		posthogKey: "",
+		posthogHost: "",
+	},
 	themeColor: {
 		light: "#ffffff",
 		dark: "#0a0a0a",

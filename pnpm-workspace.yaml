@@ -1,6 +1,13 @@
 allowBuilds:
   esbuild: true
   lefthook: true
+  sharp: true
+  workerd: true
+  "@cloudflare/workerd-darwin-64": true
+  "@cloudflare/workerd-darwin-arm64": true
+  "@cloudflare/workerd-linux-64": true
+  "@cloudflare/workerd-linux-arm64": true
+  "@cloudflare/workerd-windows-64": true
 minimumReleaseAgeExclude:
   - astro@7.1.1
   - lucide-react@1.25.0

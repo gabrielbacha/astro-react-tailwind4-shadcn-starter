@@ -32,10 +32,10 @@
 		".astro",
 		".zcode",
 		"dist",
+		".wrangler",
 		"out",
 		"build",
 		"coverage",
-		"astroplate",
 		"node_modules",
 		"**/*.tsbuildinfo",
 		"public/**"
