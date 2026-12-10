@@ -192,11 +192,11 @@ Three published example posts demonstrate MDX, tags, covers, dates, and missing-
 
 The site builds to static output in `dist/` and works with Vercel, Netlify, Cloudflare Pages, GitHub Pages, and similar hosts.
 
-A CI + GitHub Pages workflow is included at `.github/workflows/deploy.yml`. It runs lint, format, and typecheck on every push and pull request to `main`, then builds and deploys on push (pull requests stop after the checks). Before using it:
+A CI + GitHub Pages workflow is included at `.github/workflows/deploy.yml`. It runs only when you start it by hand: pushes and pull requests do not trigger it. It runs `pnpm check`, the build checks and the browser tests, builds, and deploys from `main` unless you clear the `deploy` input. Before using it:
 
 1. Select **GitHub Actions** as the Pages source.
 2. Set `PUBLIC_SITE_URL` (deployed origin) and `PUBLIC_BASE` (repository path, e.g. `/your-repo/`) as repository Actions variables — or hardcode them in `siteConfig`.
-3. Push to `main`, or run the workflow manually from the Actions tab.
+3. Run the workflow from the Actions tab, or with `gh workflow run deploy.yml`.
 
 ## 📄 License
 
@@ -204,6 +204,6 @@ A CI + GitHub Pages workflow is included at `.github/workflows/deploy.yml`. It r
 
 ## Template maintenance
 
-The Astro starter owns the portable contract in `template-maintenance/site-contract.ts`. Both templates keep checked copies for independent use. Run `node scripts/update-template-contracts.mjs` in the owning starter checkout to update both copies; `--check` verifies them. Each copy records its source and SHA-256 revision in `src/lib/shared/site-contract-origin.json`. Visual components and content schemas stay local.
+The Astro starter owns the portable contract in `template-maintenance/site-contract.ts`. This starter and the news template (a separate private repository) keep checked copies for independent use. Run `node scripts/update-template-contracts.mjs` in the owning starter checkout to update both copies; `--check` verifies them. Each copy records its source and SHA-256 revision in `src/lib/shared/site-contract-origin.json`. Visual components and content schemas stay local.
 
 Pre-commit checks staged bytes and staged configuration with installed local tools. It never repairs or stages working files. Use the explicit fix command, review changes, then stage selected hunks. `pnpm check` runs source checks and unit contracts; `pnpm build` produces the site. Production browser tests use `pnpm test:e2e`. No deployment is performed by local checks.
