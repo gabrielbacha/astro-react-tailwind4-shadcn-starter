@@ -14,7 +14,7 @@ A statically generated Astro coming-soon starter: Astro 7 + React 19 (islands on
 - `pnpm fix` — auto-apply formatting and lint fixes
 - `pnpm typecheck` — `astro check` on its own
 
-CI (`.github/workflows/deploy.yml`) runs the same `check` steps on every push and PR to `main`, then builds and deploys on push. Keep `pnpm check` green.
+CI (`.github/workflows/deploy.yml`) runs only by hand (`gh workflow run deploy.yml`; Actions minutes are limited): the same `check` steps, then a GitHub Pages deploy from `main` unless the `deploy` input is off. Do not add `push`, `pull_request` or `schedule` triggers; run the checks locally first and keep `pnpm check` green. The runner is pinned to `ubuntu-24.04`, because Playwright 1.56 cannot install Chromium on newer Ubuntu; when you upgrade Playwright, check its supported Ubuntu versions before moving the runner.
 
 ## Code style (enforced, don't fight it)
 
