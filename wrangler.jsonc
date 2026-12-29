@@ -4,7 +4,10 @@
 	"name": "astro-starter-site",
 	// Set to the date of the first deploy.
 	"compatibility_date": "2026-11-29",
-	// To serve custom domains from this Worker, list them here and turn off workers.dev:
+	// No public URL per uploaded version (<version>-<name>.<subdomain>.workers.dev).
+	"preview_urls": false,
+	// When the site has its own domain, uncomment workers_dev and routes together. Until then workers.dev is the
+	// site's only address; left on after that, it serves a second copy that skips the domain's Cloudflare rules.
 	// "workers_dev": false,
 	// "routes": [
 	// 	{ "pattern": "example.com", "custom_domain": true },

@@ -230,7 +230,7 @@ The site deploys to Cloudflare Workers as static assets. `wrangler.jsonc` names 
 The workflow at `.github/workflows/deploy.yml` runs only when you start it by hand: pushes and pull requests do not trigger it (see `.github/README.md`). It runs `pnpm check`, builds, runs `pnpm test:built` and the browser tests, and then deploys that `dist/` from `main` unless you clear the `deploy` input. Before using it:
 
 1. Add the repository secret `CLOUDFLARE_API_TOKEN` (Account → Workers Scripts → Edit; for custom domains also Zone → Workers Routes → Edit and Zone → DNS → Edit) and the variable `CLOUDFLARE_ACCOUNT_ID`.
-2. To serve your own domain, uncomment `routes` and `"workers_dev": false` in `wrangler.jsonc` and list the domains.
+2. To serve your own domain, uncomment `"workers_dev": false` and `routes` together in `wrangler.jsonc` and list the domains. Until then the site is on its `workers.dev` address. Preview URLs (`"preview_urls": false`) are off in both cases.
 3. Optionally set `PUBLIC_SITE_URL` and `PUBLIC_BASE` as repository variables, or keep them in `siteConfig`.
 4. Run the workflow from the Actions tab, or with `gh workflow run deploy.yml`.
 
